@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AstroType — Where Personality Psychology Meets the Stars</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            cosmic: {
+              50: '#f5f3ff',
+              100: '#ede9fe',
+              200: '#ddd6fe',
+              500: '#8b5cf6',
+              600: '#7c3aed',
+              700: '#6d28d9',
+              900: '#2e1065',
+              950: '#160b2e',
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-violet-200 selection:text-violet-900">
+
+  <!-- Toast Notification Banner (Replaces alert()) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl bg-slate-900 text-white px-5 py-4 shadow-2xl border border-violet-500/30 transition-all duration-300">
+    <div class="flex items-start gap-3">
+      <div class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-600/30 text-violet-300">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+      <div class="flex-1">
+        <p id="toast-title" class="text-sm font-semibold text-white">Action Completed</p>
+        <p id="toast-message" class="mt-0.5 text-xs text-slate-300">Your demo submission was recorded.</p>
+      </div>
+      <button onclick="hideToast()" class="text-slate-400 hover:text-white p-1 rounded-lg" aria-label="Close notification">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-2.5 group">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 to-rose-500 text-white shadow-md shadow-violet-500/20 transition-transform group-hover:scale-105">
+          <!-- Custom Inline SVG Celestial + Mind Icon -->
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z" />
+            <circle cx="19" cy="18" r="2" fill="currentColor" />
+            <circle cx="5" cy="18" r="1.5" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <span class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-violet-700 to-rose-600 bg-clip-text text-transparent">AstroType</span>
+          <span class="hidden sm:inline-block ml-1.5 rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-violet-700">Beta</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
+        <a href="#how-it-works" class="hover:text-violet-700 transition-colors">How It Works</a>
+        <a href="#compatibility" class="hover:text-violet-700 transition-colors">Compatibility</a>
+        <a href="#features" class="hover:text-violet-700 transition-colors">Features</a>
+        <a href="#safety" class="hover:text-violet-700 transition-colors">Safety</a>
+        <button onclick="openAdminPreview()" class="inline-flex items-center gap-1.5 text-slate-500 hover:text-violet-700 transition-colors">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+          Admin Portal
+        </button>
+      </nav>
+
+      <!-- Desktop Action Buttons -->
+      <div class="hidden md:flex items-center gap-3">
+        <button onclick="openAuthModal('login')" class="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-colors">
+          Log In
+        </button>
+        <button onclick="openAuthModal('register')" class="rounded-xl bg-gradient-to-r from-violet-600 to-rose-500 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-violet-500/25 hover:opacity-95 transition-all">
+          Get Started
+        </button>
+      </div>
+
+      <!-- Mobile Menu Button -->
+      <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden rounded-xl p-2.5 text-slate-600 hover:bg-slate-100" aria-label="Toggle Menu">
+        <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <div id="mobile-menu" class="hidden border-t border-slate-100 bg-white px-4 pt-3 pb-5 md:hidden">
+      <div class="flex flex-col space-y-2 text-sm font-medium text-slate-700">
+        <a href="#how-it-works" onclick="toggleMobileMenu()" class="rounded-xl px-3 py-2.5 hover:bg-violet-50 hover:text-violet-700">How It Works</a>
+        <a href="#compatibility" onclick="toggleMobileMenu()" class="rounded-xl px-3 py-2.5 hover:bg-violet-50 hover:text-violet-700">Compatibility</a>
+        <a href="#features" onclick="toggleMobileMenu()" class="rounded-xl px-3 py-2.5 hover:bg-violet-50 hover:text-violet-700">Features</a>
+        <a href="#safety" onclick="toggleMobileMenu()" class="rounded-xl px-3 py-2.5 hover:bg-violet-50 hover:text-violet-700">Safety</a>
+        <button onclick="toggleMobileMenu(); openAdminPreview();" class="flex items-center gap-2 rounded-xl px-3 py-2.5 text-left hover:bg-violet-50 hover:text-violet-700">
+          <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+          Admin Portal
+        </button>
+      </div>
+      <div class="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
+        <button onclick="toggleMobileMenu(); openAuthModal('login');" class="rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+          Log In
+        </button>
+        <button onclick="toggleMobileMenu(); openAuthModal('register');" class="rounded-xl bg-gradient-to-r from-violet-600 to-rose-500 py-2.5 text-sm font-semibold text-white shadow-sm">
+          Get Started
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="compatibility" class="relative overflow-hidden bg-gradient-to-b from-cosmic-50/70 via-white to-slate-50 pt-10 pb-16 sm:pt-16 sm:pb-24">
+    <!-- Subtle Decorative Background Glows -->
+    <div class="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-violet-300/20 blur-3xl"></div>
+    <div class="pointer-events-none absolute top-20 -right-24 h-80 w-80 rounded-full bg-rose-300/20 blur-3xl"></div>
+
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+
+        <!-- Left Hero Copy -->
+        <div class="lg:col-span-7 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 rounded-full border border-violet-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-violet-700 shadow-sm">
+            <span>✨ MBTI Cognitive Synergy + Zodiac Alignment</span>
+          </div>
+
+          <h1 class="mt-6 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl leading-[1.12]">
+            Find Your Match Through
+            <span class="bg-gradient-to-r from-violet-600 via-purple-600 to-rose-500 bg-clip-text text-transparent">
+              Mind &amp; Cosmos
+            </span>
+          </h1>
+
+          <p class="mt-5 max-w-2xl mx-auto lg:mx-0 text-base sm:text-lg text-slate-600 leading-relaxed">
+            Skip surface-level swiping. AstroType pairs Myers-Briggs personality psychology with Zodiac birth-chart harmony to connect you with people who truly understand your energy—complete with tailored conversation starters.
+          </p>
+
+          <!-- Primary & Secondary CTA Buttons -->
+          <div class="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+            <button onclick="openAuthModal('register')" class="w-full sm:w-auto rounded-2xl bg-gradient-to-r from-violet-600 to-rose-500 px-7 py-4 text-base font-semibold text-white shadow-lg shadow-violet-600/25 hover:opacity-95 transition-all">
+              Find Your Match
+            </button>
+            <a href="#how-it-works" class="w-full sm:w-auto rounded-2xl border border-slate-200 bg-white px-7 py-4 text-base font-semibold text-slate-700 hover:bg-slate-50 transition-colors text-center">
+              Explore How It Works
+            </a>
+          </div>
+
+          <!-- Quick Trust Indicators -->
+          <div class="mt-9 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 text-xs sm:text-sm font-medium text-slate-500">
+            <span class="flex items-center gap-1.5">
+              <span class="text-violet-600 font-bold">16</span> MBTI Types
+            </span>
+            <span class="text-slate-300">•</span>
+            <span class="flex items-center gap-1.5">
+              <span class="text-rose-500 font-bold">12</span> Zodiac Signs
+            </span>
+            <span class="text-slate-300">•</span>
+            <span class="flex items-center gap-1.5">
+              <span class="text-emerald-600 font-bold">100%</span> Verified &amp; Moderated
+            </span>
+          </div>
+        </div>
+
+        <!-- Right Interactive Compatibility Preview Card -->
+        <div class="lg:col-span-5">
+          <div class="rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-7 shadow-xl shadow-slate-900/5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-violet-600">Live Compatibility Preview</span>
+                <h2 class="text-lg font-bold text-slate-900">Test Your Cosmic &amp; MBTI Vibe</h2>
+              </div>
+              <span class="flex h-10 w-10 items-center justify-center rounded-2xl bg-violet-50 text-lg">🔮</span>
+            </div>
+
+            <!-- Interactive Selectors -->
+            <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="preview-mbti" class="block text-xs font-semibold text-slate-600 mb-1.5">Your MBTI Type</label>
+                <select id="preview-mbti" onchange="updateCompatibilityPreview()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-violet-500 focus:bg-white focus:outline-none">
+                  <option value="INFJ" selected>INFJ — Advocate</option>
+                  <option value="ENFP">ENFP — Campaigner</option>
+                  <option value="INTJ">INTJ — Architect</option>
+                  <option value="ENTP">ENTP — Debater</option>
+                  <option value="ISFJ">ISFJ — Defender</option>
+                  <option value="ESFP">ESFP — Entertainer</option>
+                  <option value="INFP">INFP — Mediator</option>
+                  <option value="ENTJ">ENTJ — Commander</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="preview-zodiac" class="block text-xs font-semibold text-slate-600 mb-1.5">Your Zodiac Sign</label>
+                <select id="preview-zodiac" onchange="updateCompatibilityPreview()" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-violet-500 focus:bg-white focus:outline-none">
+                  <option value="Scorpio" selected>♏ Scorpio</option>
+                  <option value="Pisces">♓ Pisces</option>
+                  <option value="Cancer">♋ Cancer</option>
+                  <option value="Aries">♈ Aries</option>
+                  <option value="Leo">♌ Leo</option>
+                  <option value="Sagittarius">♐ Sagittarius</option>
+                  <option value="Taurus">♉ Taurus</option>
+                  <option value="Virgo">♍ Virgo</option>
+                  <option value="Capricorn">♑ Capricorn</option>
+                  <option value="Gemini">♊ Gemini</option>
+                  <option value="Libra">♎ Libra</option>
+                  <option value="Aquarius">♒ Aquarius</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Dynamic Sample Match Card Result -->
+            <div class="mt-5 rounded-2xl bg-gradient-to-br from-slate-900 via-cosmic-950 to-slate-900 p-5 text-white">
+              <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div id="match-avatar" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-violet-500 to-rose-400 text-base font-bold text-white shadow-inner">
+                    EL
+                  </div>
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <p id="match-name" class="font-bold text-white text-base">Elena, 24</p>
+                      <span class="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">Online</span>
+                    </div>
+                    <p id="match-badges" class="mt-0.5 text-xs text-violet-200 font-medium">ENFP • ♓ Pisces</p>
+                  </div>
+                </div>
+
+                <!-- Score Pill -->
+                <div class="text-right">
+                  <span id="match-score" class="inline-block rounded-xl bg-gradient-to-r from-violet-500 to-rose-500 px-3 py-1.5 text-sm font-extrabold text-white shadow">
+                    94% Match
+                  </span>
+                </div>
+              </div>
+
+              <!-- Archetype & Breakdown -->
+              <div class="mt-4 rounded-xl bg-white/10 p-3.5 backdrop-blur-sm">
+                <p id="match-archetype" class="text-xs font-bold uppercase tracking-wider text-rose-300">
+                  Soulmate Synergy: Intuitive Dreamers
+                </p>
+                <p id="match-summary" class="mt-1 text-xs text-slate-200 leading-relaxed">
+                  Deep emotional intuition meets imaginative warmth. Both value meaningful late-night conversations and authentic connection.
+                </p>
+              </div>
+
+              <!-- Icebreaker Preview -->
+              <div class="mt-3.5 flex items-start gap-2.5 rounded-xl border border-violet-400/20 bg-violet-950/60 p-3">
+                <span class="text-sm">💬</span>
+                <div>
+                  <p class="text-[10px] font-semibold uppercase tracking-wider text-violet-300">Suggested Icebreaker</p>
+                  <p id="match-icebreaker" class="mt-0.5 text-xs text-white/90 italic">
+                    "If we could teleport anywhere for stargazing tonight, what's our first stop?"
+                  </p>
+                </div>
+              </div>
+
+              <!-- Interactive Like / Pass Demo Buttons -->
+              <div class="mt-4 grid grid-cols-2 gap-2.5">
+                <button onclick="cycleSampleProfile()" class="rounded-xl border border-white/15 bg-white/5 py-2.5 text-xs font-semibold text-slate-200 hover:bg-white/10 transition-colors">
+                  ✕ Next Suggestion
+                </button>
+                <button onclick="openAuthModal('register')" class="rounded-xl bg-white py-2.5 text-xs font-bold text-slate-900 hover:bg-violet-50 transition-colors">
+                  ♥ Like &amp; Connect
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works Section -->
+  <section id="how-it-works" class="py-16 sm:py-24 bg-white border-y border-slate-200/70">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-2xl text-center">
+        <span class="text-xs font-bold uppercase tracking-widest text-violet-600">Simple 3-Step Flow</span>
+        <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+          How AstroType Works
+        </h2>
+        <p class="mt-3 text-base text-slate-600">
+          Designed around authentic compatibility, intuitive discovery, and meaningful conversations.
+        </p>
+      </div>
+
+      <div class="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3">
+        <!-- Step 1 -->
+        <div class="relative rounded-3xl border border-slate-200/80 bg-slate-50/60 p-7 hover:border-violet-200 hover:bg-white hover:shadow-lg transition-all">
+          <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-600 text-white font-extrabold text-lg shadow-md shadow-violet-600/20">
+            1
+          </div>
+          <h3 class="mt-5 text-xl font-bold text-slate-900">Create Your Cosmic Profile</h3>
+          <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
+            Register securely with your email, upload your favorite photos, and add your <strong>MBTI personality type</strong> and <strong>Zodiac sign</strong> so others see the real you.
+          </p>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="relative rounded-3xl border border-slate-200/80 bg-slate-50/60 p-7 hover:border-violet-200 hover:bg-white hover:shadow-lg transition-all">
+          <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-rose-500 text-white font-extrabold text-lg shadow-md shadow-rose-500/20">
+            2
+          </div>
+          <h3 class="mt-5 text-xl font-bold text-slate-900">Smart Compatibility Matching</h3>
+          <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
+            Our matching engine pairs cognitive MBTI dynamics with Zodiac element harmony to rank potential matches by compatibility—letting you like or pass effortlessly.
+          </p>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="relative rounded-3xl border border-slate-200/80 bg-slate-50/60 p-7 hover:border-violet-200 hover:bg-white hover:shadow-lg transition-all">
+          <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500 text-white font-extrabold text-lg shadow-md shadow-rose-500/20">
+            3
+          </div>
+          <h3 class="mt-5 text-xl font-bold text-slate-900">Chat with Tailored Icebreakers</h3>
+          <p class="mt-2.5 text-sm text-slate-600 leading-relaxed">
+            When you mutually match, unlock private 1-on-1 messaging featuring curated MBTI &amp; Zodiac conversation starters plus built-in block and report safety tools.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Features Grid (Aligned with System Requirements) -->
+  <section id="features" class="py-16 sm:py-24 bg-slate-50">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="mx-auto max-w-2xl text-center">
+        <span class="text-xs font-bold uppercase tracking-widest text-rose-500">Platform Capabilities</span>
+        <h2 class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+          Everything Built Into AstroType
+        </h2>
+        <p class="mt-3 text-base text-slate-600">
+          Full-stack architecture engineered for security, personality-driven matching, and seamless cross-device usability.
+        </p>
+      </div>
+
+      <div class="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <!-- Feature 1: User Registration & Auth -->
+        <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm hover:shadow-md transition-shadow">
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-violet-100 text-violet-700">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <h3 class="mt-4 text-lg font-bold text-slate-900">Secure Account &amp; Auth</h3>
+          <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+            Email and password registration, encrypted session login, account settings management, and self-service password reset recovery.
+          </p>
+        </div>
+
+        <!-- Feature 2: MBTI & Zodiac Profile Management -->
+        <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm hover:shadow-md transition-shadow">
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 class="mt-4 text-lg font-bold text-slate-900">MBTI &amp; Zodiac Profiles</h3>
+          <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+            Upload profile photos, share personal bios, and showcase both your 16-type MBTI badge and Zodiac sign—editable anytime.
+          </p>
+        </div>
+
+        <!-- Feature 3: Compatibility Engine -->
+        <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm hover:shadow-md transition-shadow">
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-purple-100 text-purple-700">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+          </div>
+          <h3 class="mt-4 text-lg font-bold text-slate-900">Compatibility Matching</h3>
+          <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+            Calculates MBTI and Zodiac compatibility scores, curates suggested profiles in your feed, and supports intuitive like/reject swiping.
+          </p>
+        </div>
+
+        <!-- Feature 4: Guided Chat & Icebreakers -->
+        <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm hover:shadow-md transition-shadow">
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-700">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            </svg>
+          </div>
+          <h3 class="mt-4 text-lg font-bold text-slate-900">Guided Chat &amp; Icebreakers</h3>
+          <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+            Real-time 1-on-1 chat rooms for mutual matches equipped with personality-matched conversation starters to spark effortless dialogue.
+          </p>
+        </div>
+
+        <!-- Feature 5: Safety, Reporting & Admin Moderation -->
+        <div id="safety" class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm hover:shadow-md transition-shadow">
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <h3 class="mt-4 text-lg font-bold text-slate-900">Safety &amp; Admin Moderation</h3>
+          <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+            One-tap user blocking and structured abuse reporting backed by an Admin Portal to review flagged accounts and maintain community safety.
+          </p>
+        </div>
+
+        <!-- Feature 6: Responsive Web Experience -->
+        <div class="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm hover:shadow-md transition-shadow">
+          <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <h3 class="mt-4 text-lg font-bold text-slate-900">Responsive Desktop &amp; Mobile</h3>
+          <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+            Clean, accessible interface engineered to adapt smoothly across mobile phones, tablets, and desktop browsers with zero horizontal overflow.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Call-To-Action Banner -->
+  <section class="py-14 sm:py-20 bg-white border-t border-slate-200/80">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <div class="rounded-3xl bg-gradient-to-r from-slate-900 via-cosmic-950 to-slate-900 px-6 py-12 sm:px-12 sm:py-16 text-center text-white shadow-xl">
+        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
+          Ready to Meet Someone on Your Wavelength?
+        </h2>
+        <p class="mx-auto mt-4 max-w-xl text-sm sm:text-base text-slate-300">
+          Create your AstroType account in seconds—set your MBTI personality type and Zodiac sign to preview your compatibility feed.
+        </p>
+        <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+          <button onclick="openAuthModal('register')" class="w-full sm:w-auto rounded-2xl bg-gradient-to-r from-violet-500 to-rose-500 px-7 py-3.5 text-sm sm:text-base font-bold text-white shadow-lg hover:opacity-95 transition-all">
+            Create Free Account
+          </button>
+          <button onclick="openAuthModal('login')" class="w-full sm:w-auto rounded-2xl border border-white/20 bg-white/10 px-7 py-3.5 text-sm sm:text-base font-semibold text-white hover:bg-white/15 transition-colors">
+            Sign In to Demo
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Clean Footer -->
+  <footer class="border-t border-slate-200 bg-slate-50 py-10">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col items-center justify-between gap-6 sm:flex-row">
+        <div class="flex items-center gap-2.5">
+          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-rose-500 text-white font-bold text-xs">
+            ✦
+          </div>
+          <div>
+            <span class="font-bold text-slate-900">AstroType</span>
+            <span class="ml-2 text-xs text-slate-500">MBTI &amp; Zodiac Full-Stack App Submission</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-6 text-xs font-medium text-slate-500">
+          <a href="#how-it-works" class="hover:text-violet-700">How It Works</a>
+          <a href="#features" class="hover:text-violet-700">Features</a>
+          <a href="#safety" class="hover:text-violet-700">Community Safety</a>
+          <button onclick="openAdminPreview()" class="hover:text-violet-700">Admin Moderation</button>
+        </div>
+      </div>
+
+      <div class="mt-6 border-t border-slate-200/70 pt-6 text-center sm:text-left flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-400">
+        <p>© 2026 AstroType Dating Application Prototype. Built for Full-Stack Software Engineering Submission.</p>
+        <p>Modules: Auth • Profile (MBTI/Zodiac) • Matching • Chat • Admin Moderation</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Sign Up / Log In / Reset Password Modal -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+    <div class="relative w-full max-w-md rounded-3xl bg-white p-6 sm:p-8 shadow-2xl border border-slate-100">
+      <!-- Close Button -->
+      <button onclick="closeAuthModal()" class="absolute top-5 right-5 rounded-xl p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close modal">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <!-- Modal Tabs -->
+      <div class="mb-6 flex rounded-2xl bg-slate-100 p-1">
+        <button id="tab-register" onclick="switchAuthTab('register')" class="w-1/2 rounded-xl bg-white py-2 text-xs sm:text-sm font-bold text-slate-900 shadow-sm transition-all">
+          Create Account
+        </button>
+        <button id="tab-login" onclick="switchAuthTab('login')" class="w-1/2 rounded-xl py-2 text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 transition-all">
+          Log In
+        </button>
+      </div>
+
+      <!-- Modal Heading -->
+      <h3 id="modal-title" class="text-xl font-extrabold text-slate-900">Start Your Cosmic Profile</h3>
+      <p id="modal-subtitle" class="mt-1 text-xs text-slate-500">Enter your credentials and personality details to preview your match feed.</p>
+
+      <!-- Form -->
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="mt-5 space-y-4">
+        <div>
+          <label for="auth-email" class="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+          <input id="auth-email" type="email" required placeholder="you@example.com" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 focus:border-violet-500 focus:outline-none" />
+        </div>
+
+        <div id="password-field-group">
+          <div class="flex items-center justify-between mb-1">
+            <label for="auth-password" class="block text-xs font-semibold text-slate-700">Password</label>
+            <button type="button" id="forgot-password-btn" onclick="switchAuthTab('reset')" class="hidden text-xs font-semibold text-violet-600 hover:text-violet-700">
+              Forgot password?
+            </button>
+          </div>
+          <input id="auth-password" type="password" placeholder="••••••••" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 focus:border-violet-500 focus:outline-none" />
+        </div>
+
+        <!-- Register-Only Fields: Display Name, MBTI, Zodiac -->
+        <div id="register-extra-fields" class="space-y-4">
+          <div>
+            <label for="auth-name" class="block text-xs font-semibold text-slate-700 mb-1">Display Name</label>
+            <input id="auth-name" type="text" placeholder="e.g., Alex" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm text-slate-800 focus:border-violet-500 focus:outline-none" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="auth-mbti" class="block text-xs font-semibold text-slate-700 mb-1">MBTI Type</label>
+              <select id="auth-mbti" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-800 focus:border-violet-500 focus:bg-white focus:outline-none">
+                <option value="INFJ">INFJ</option>
+                <option value="INFP">INFP</option>
+                <option value="INTJ">INTJ</option>
+                <option value="INTP">INTP</option>
+                <option value="ENFJ">ENFJ</option>
+                <option value="ENFP">ENFP</option>
+                <option value="ENTJ">ENTJ</option>
+                <option value="ENTP">ENTP</option>
+                <option value="ISFJ">ISFJ</option>
+                <option value="ISFP">ISFP</option>
+                <option value="ISTJ">ISTJ</option>
+                <option value="ISTP">ISTP</option>
+                <option value="ESFJ">ESFJ</option>
+                <option value="ESFP">ESFP</option>
+                <option value="ESTJ">ESTJ</option>
+                <option value="ESTP">ESTP</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="auth-zodiac" class="block text-xs font-semibold text-slate-700 mb-1">Zodiac Sign</label>
+              <select id="auth-zodiac" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-800 focus:border-violet-500 focus:bg-white focus:outline-none">
+                <option value="Aries">♈ Aries</option>
+                <option value="Taurus">♉ Taurus</option>
+                <option value="Gemini">♊ Gemini</option>
+                <option value="Cancer">♋ Cancer</option>
+                <option value="Leo">♌ Leo</option>
+                <option value="Virgo">♍ Virgo</option>
+                <option value="Libra">♎ Libra</option>
+                <option value="Scorpio">♏ Scorpio</option>
+                <option value="Sagittarius">♐ Sagittarius</option>
+                <option value="Capricorn">♑ Capricorn</option>
+                <option value="Aquarius">♒ Aquarius</option>
+                <option value="Pisces">♓ Pisces</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <button id="auth-submit-btn" type="submit" class="mt-2 w-full rounded-2xl bg-gradient-to-r from-violet-600 to-rose-500 py-3.5 text-sm font-bold text-white shadow-md shadow-violet-500/20 hover:opacity-95 transition-all">
+          Create Account &amp; Preview Matches
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Interactive JavaScript Logic -->
+  <script>
+    // Sample match archetypes for the interactive compatibility preview card
+    const sampleMatches = [
+      {
+        initials: 'EL',
+        name: 'Elena, 24',
+        mbti: 'ENFP',
+        zodiac: '♓ Pisces',
+        score: '94% Match',
+        archetype: 'Soulmate Synergy: Intuitive Dreamers',
+        summary: 'Deep emotional intuition meets imaginative warmth. Both value meaningful late-night conversations and authentic connection.',
+        icebreaker: '"If we could teleport anywhere for stargazing tonight, what\'s our first stop?"'
+      },
+      {
+        initials: 'MC',
+        name: 'Marcus, 26',
+        mbti: 'ENTJ',
+        zodiac: '♌ Leo',
+        score: '91% Match',
+        archetype: 'Power Pair: Visionary & Catalyst',
+        summary: 'Strategic ambition balanced by bold warmth. A dynamic pairing that inspires growth, loyalty, and shared adventures.',
+        icebreaker: '"What\'s one passion project you could talk about for hours without checking the clock?"'
+      },
+      {
+        initials: 'SR',
+        name: 'Sora, 23',
+        mbti: 'INFP',
+        zodiac: '♋ Cancer',
+        score: '96% Match',
+        archetype: 'Kindred Hearts: Empathy & Depth',
+        summary: 'Gentle sensitivity and creative depth align effortlessly, creating a safe, supportive, and deeply caring bond.',
+        icebreaker: '"What song or movie feels like an instant comfort blanket to you?"'
+      }
+    ];
+
+    let currentSampleIndex = 0;
+    let currentAuthMode = 'register';
+    let toastTimeout = null;
+
+    // Update compatibility preview based on user dropdown selections
+    function updateCompatibilityPreview() {
+      const selectedMbti = document.getElementById('preview-mbti').value;
+      const selectedZodiac = document.getElementById('preview-zodiac').value;
+      const match = sampleMatches[currentSampleIndex];
+
+      // Compute a deterministic, realistic-looking compatibility score between 86% and 98%
+      const hash = (selectedMbti.charCodeAt(0) + selectedZodiac.length + currentSampleIndex * 3) % 13;
+      const calculatedScore = 86 + hash;
+
+      document.getElementById('match-avatar').textContent = match.initials;
+      document.getElementById('match-name').textContent = match.name;
+      document.getElementById('match-badges').textContent = `${match.mbti} • ${match.zodiac} (paired with ${selectedMbti} • ${selectedZodiac})`;
+      document.getElementById('match-score').textContent = `${calculatedScore}% Match`;
+      document.getElementById('match-archetype').textContent = match.archetype;
+      document.getElementById('match-summary').textContent = match.summary;
+      document.getElementById('match-icebreaker').textContent = match.icebreaker;
+    }
+
+    // Cycle to next sample match in preview card
+    function cycleSampleProfile() {
+      currentSampleIndex = (currentSampleIndex + 1) % sampleMatches.length;
+      updateCompatibilityPreview();
+    }
+
+    // Mobile menu toggle
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+    }
+
+    // Modal controls
+    function openAuthModal(mode = 'register') {
+      const modal = document.getElementById('auth-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      switchAuthTab(mode);
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('auth-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchAuthTab(mode) {
+      currentAuthMode = mode;
+      const tabRegister = document.getElementById('tab-register');
+      const tabLogin = document.getElementById('tab-login');
+      const extraFields = document.getElementById('register-extra-fields');
+      const passwordGroup = document.getElementById('password-field-group');
+      const passwordInput = document.getElementById('auth-password');
+      const forgotBtn = document.getElementById('forgot-password-btn');
+      const title = document.getElementById('modal-title');
+      const subtitle = document.getElementById('modal-subtitle');
+      const submitBtn = document.getElementById('auth-submit-btn');
+
+      if (mode === 'register') {
+        tabRegister.className = 'w-1/2 rounded-xl bg-white py-2 text-xs sm:text-sm font-bold text-slate-900 shadow-sm transition-all';
+        tabLogin.className = 'w-1/2 rounded-xl py-2 text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 transition-all';
+        extraFields.classList.remove('hidden');
+        passwordGroup.classList.remove('hidden');
+        passwordInput.required = true;
+        forgotBtn.classList.add('hidden');
+        title.textContent = 'Start Your Cosmic Profile';
+        subtitle.textContent = 'Register with your email, MBTI type, and Zodiac sign.';
+        submitBtn.textContent = 'Create Account & Preview Matches';
+      } else if (mode === 'login') {
+        tabLogin.className = 'w-1/2 rounded-xl bg-white py-2 text-xs sm:text-sm font-bold text-slate-900 shadow-sm transition-all';
+        tabRegister.className = 'w-1/2 rounded-xl py-2 text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-800 transition-all';
+        extraFields.classList.add('hidden');
+        passwordGroup.classList.remove('hidden');
+        passwordInput.required = true;
+        forgotBtn.classList.remove('hidden');
+        title.textContent = 'Welcome Back to AstroType';
+        subtitle.textContent = 'Sign in to view your matches and conversations.';
+        submitBtn.textContent = 'Log In';
+      } else if (mode === 'reset') {
+        extraFields.classList.add('hidden');
+        passwordGroup.classList.add('hidden');
+        passwordInput.required = false;
+        title.textContent = 'Reset Your Password';
+        subtitle.textContent = 'Enter your registered email address to receive a password reset link.';
+        submitBtn.textContent = 'Send Reset Link';
+      }
+    }
+
+    function handleAuthSubmit(event) {
+      event.preventDefault();
+      const email = document.getElementById('auth-email').value;
+      const mbti = document.getElementById('auth-mbti').value;
+      const zodiac = document.getElementById('auth-zodiac').value;
+      const name = document.getElementById('auth-name').value || email.split('@')[0];
+
+      closeAuthModal();
+
+      if (currentAuthMode === 'register') {
+        // Sync preview selectors with newly created profile
+        document.getElementById('preview-mbti').value = mbti;
+        document.getElementById('preview-zodiac').value = zodiac;
+        updateCompatibilityPreview();
+        showToast(
+          `Welcome, ${name}!`,
+          `Profile initialized as ${mbti} • ${zodiac}. Compatibility feed updated.`
+        );
+      } else if (currentAuthMode === 'login') {
+        showToast(
+          'Signed In Successfully',
+          `Authenticated session started for ${email}.`
+        );
+      } else {
+        showToast(
+          'Password Reset Sent',
+          `Recovery instructions dispatched to ${email}.`
+        );
+      }
+    }
+
+    function openAdminPreview() {
+      showToast(
+        'Admin Moderation Portal',
+        'Role-protected route (/admin): Review reported users, suspend/ban accounts, and audit reports.'
+      );
+    }
+
+    function showToast(title, message) {
+      const container = document.getElementById('toast-container');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-message').textContent = message;
+      container.classList.remove('hidden');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        hideToast();
+      }, 5000);
+    }
+
+    function hideToast() {
+      document.getElementById('toast-container').classList.add('hidden');
+    }
+
+    // Close modal when clicking backdrop
+    document.getElementById('auth-modal').addEventListener('click', function (e) {
+      if (e.target === this) {
+        closeAuthModal();
+      }
+    });
+  </script>
+</body>
+</html>
